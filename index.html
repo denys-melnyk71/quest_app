@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Quests</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f172a);
+      --card: var(--tg-theme-secondary-bg-color, #1e293b);
+      --text: var(--tg-theme-text-color, #f8fafc);
+      --hint: var(--tg-theme-hint-color, #94a3b8);
+      --accent: var(--tg-theme-button-color, #3b82f6);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --ok: #22c55e;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 36px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .header h1 { margin: 0; font-size: 18px; }
+    .points {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .quest-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .quest-title { font-weight: 700; font-size: 16px; }
+    .quest-note { color: var(--hint); font-size: 13px; margin-top: 4px; }
+    .reward {
+      color: #fde047;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .complete-btn {
+      margin-top: 12px;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--ok);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--hint);
+      padding: 28px 12px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    .history-title {
+      font-size: 13px;
+      color: var(--hint);
+      margin: 18px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: var(--card);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      color: var(--hint);
+    }
+    .status {
+      font-size: 12px;
+      color: var(--hint);
+      text-align: center;
+      margin-top: 10px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Life Quests</h1>
+    <div class="points" id="pointsBadge">0 балів</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabViewBtn" onclick="switchTab('view')">Квести</button>
+    <button class="tab-btn" id="tabAddBtn" onclick="switchTab('add')">Додати</button>
+  </div>
+
+  <section id="viewTab">
+    <div id="questsList"></div>
+    <div class="history-title">Нещодавно виконані</div>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="addTab" class="hidden">
+    <form class="card" id="questForm">
+      <label for="titleInput">Назва квесту</label>
+      <input id="titleInput" type="text" required placeholder="Наприклад: Пробігти 3 км" />
+
+      <label for="rewardInput">Ціна в балах</label>
+      <input id="rewardInput" type="number" min="1" step="1" required value="50" />
+
+      <label for="noteInput">Нотатка (необов’язково)</label>
+      <textarea id="noteInput" rows="2" placeholder="Короткий опис або умова"></textarea>
+
+      <button class="submit-btn" type="submit">Зберегти квест</button>
+    </form>
+  </section>
+
+  <div class="status" id="statusText">Завантаження...</div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_KEY = "life_quests_state_v1";
+    const hasCloud = Boolean(tg?.CloudStorage && tg.initDataUnsafe?.user);
+
+    let state = {
+      points: 0,
+      quests: [
+        { id: "q1", title: "Випити 2 л води", note: "Протягом дня", reward: 20 },
+        { id: "q2", title: "Почитати 15 сторінок", note: "Книга, не соцмережі", reward: 35 }
+      ],
+      history: []
+    };
+
+    function setStatus(msg) {
+      document.getElementById("statusText").textContent = msg;
+    }
+
+    function loadState() {
+      if (hasCloud) {
+        tg.CloudStorage.getItem(STORAGE_KEY, (err, raw) => {
+          if (!err && raw) {
+            try { state = { ...state, ...JSON.parse(raw) }; } catch (_) {}
+          }
+          render();
+          setStatus("Синхронізовано з Telegram CloudStorage");
+        });
+      } else {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try { state = { ...state, ...JSON.parse(raw) }; } catch (_) {}
+        }
+        render();
+        setStatus("Локальний режим (localStorage)");
+      }
+    }
+
+    function saveState() {
+      const raw = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, raw);
+      if (hasCloud) {
+        tg.CloudStorage.setItem(STORAGE_KEY, raw, (err) => {
+          setStatus(err ? "Помилка CloudStorage (збережено локально)" : "Збережено в Telegram CloudStorage");
+        });
+      } else {
+        setStatus("Збережено локально");
+      }
+    }
+
+    function switchTab(tab) {
+      const isView = tab === "view";
+      document.getElementById("viewTab").classList.toggle("hidden", !isView);
+      document.getElementById("addTab").classList.toggle("hidden", isView);
+      document.getElementById("tabViewBtn").classList.toggle("active", isView);
+      document.getElementById("tabAddBtn").classList.toggle("active", !isView);
+    }
+
+    function completeQuest(id) {
+      const idx = state.quests.findIndex(q => q.id === id);
+      if (idx === -1) return;
+      const [quest] = state.quests.splice(idx, 1);
+      state.points += Number(quest.reward) || 0;
+      state.history.unshift({
+        title: quest.title,
+        reward: quest.reward,
+        at: new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })
+      });
+      state.history = state.history.slice(0, 10);
+      saveState();
+      render();
+      tg?.HapticFeedback?.notificationOccurred("success");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function render() {
+      document.getElementById("pointsBadge").textContent = `${state.points} балів`;
+
+      const listEl = document.getElementById("questsList");
+      if (!state.quests.length) {
+        listEl.innerHTML = `<div class="empty">Активних квестів немає. Додай новий у вкладці «Додати».</div>`;
+      } else {
+        listEl.innerHTML = state.quests.map(q => `
+          <div class="card">
+            <div class="quest-top">
+              <div>
+                <div class="quest-title">${escapeHtml(q.title)}</div>
+                ${q.note ? `<div class="quest-note">${escapeHtml(q.note)}</div>` : ""}
+              </div>
+              <div class="reward">+${Number(q.reward)} балів</div>
+            </div>
+            <button class="complete-btn" onclick="completeQuest('${q.id}')">Виконати</button>
+          </div>
+        `).join("");
+      }
+
+      const historyEl = document.getElementById("historyList");
+      if (!state.history.length) {
+        historyEl.innerHTML = `<div class="history-item"><span>Поки порожньо</span><span>—</span></div>`;
+      } else {
+        historyEl.innerHTML = state.history.map(h => `
+          <div class="history-item">
+            <span>${escapeHtml(h.title)} (${h.at})</span>
+            <span>+${Number(h.reward)}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    document.getElementById("questForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("titleInput").value.trim();
+      const reward = Math.max(1, parseInt(document.getElementById("rewardInput").value, 10) || 10);
+      const note = document.getElementById("noteInput").value.trim();
+      if (!title) return;
+
+      state.quests.unshift({
+        id: "q_" + Date.now(),
+        title,
+        note,
+        reward
+      });
+      saveState();
+      render();
+      e.target.reset();
+      document.getElementById("rewardInput").value = "50";
+      switchTab("view");
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
