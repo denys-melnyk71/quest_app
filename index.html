@@ -80,14 +80,14 @@
           <span>Повторювати щодня</span>
         </label>
 
-        <div id="weekdaysPicker" class="weekdays hidden">
-          <label class="day-chip"><input type="checkbox" name="days" value="1" />Пн</label>
-          <label class="day-chip"><input type="checkbox" name="days" value="2" />Вт</label>
-          <label class="day-chip"><input type="checkbox" name="days" value="3" />Ср</label>
-          <label class="day-chip"><input type="checkbox" name="days" value="4" />Чт</label>
-          <label class="day-chip"><input type="checkbox" name="days" value="5" />Пт</label>
-          <label class="day-chip"><input type="checkbox" name="days" value="6" />Сб</label>
-          <label class="day-chip"><input type="checkbox" name="days" value="0" />Нд</label>
+        <div id="weekdaysPicker" class="weekdays hidden" role="group" aria-label="Дні тижня">
+          <button class="day-btn" type="button" data-day="1" aria-pressed="false">Пн</button>
+          <button class="day-btn" type="button" data-day="2" aria-pressed="false">Вт</button>
+          <button class="day-btn" type="button" data-day="3" aria-pressed="false">Ср</button>
+          <button class="day-btn" type="button" data-day="4" aria-pressed="false">Чт</button>
+          <button class="day-btn" type="button" data-day="5" aria-pressed="false">Пт</button>
+          <button class="day-btn" type="button" data-day="6" aria-pressed="false">Сб</button>
+          <button class="day-btn" type="button" data-day="0" aria-pressed="false">Нд</button>
         </div>
       </div>
 

@@ -219,7 +219,10 @@ label {
 }
 
 input, select, textarea {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
@@ -227,6 +230,13 @@ input, select, textarea {
   padding: 11px 12px;
   font-size: 15px;
   margin-bottom: 12px;
+}
+
+input[type="time"],
+input[type="datetime-local"] {
+  min-height: 44px;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .checkbox-row {
@@ -245,9 +255,27 @@ input, select, textarea {
 
 .weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 12px;
+}
+
+.day-btn {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.day-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
 }
 
 .day-chip {
@@ -319,3 +347,12 @@ input, select, textarea {
 .hidden {
   display: none;
 }
+
+
+
+
+
+
+
+
+

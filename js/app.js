@@ -262,7 +262,7 @@
       if (!title) return;
 
       const everyDay = Boolean(formData.get("everyDay"));
-      const days = formData.getAll("days").map((d) => Number(d));
+      const days = QuestUI.getSelectedDays();
       const timeOfDay = type === "daily" ? String(formData.get("timeOfDay") || "").trim() : "";
 
       const deadlineRaw = String(formData.get("deadline") || "").trim();
@@ -293,6 +293,12 @@
       activeTab = type === "deadline" ? "deadline" : type === "weekly" ? "week" : "day";
       QuestUI.switchTab(activeTab);
       renderApp();
+    });
+
+    QuestUI.els.weekdaysPicker.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-day]");
+      if (!btn) return;
+      QuestUI.toggleDayButton(btn);
     });
   }
 

@@ -1,4 +1,14 @@
 window.QuestUI = (() => {
+  const DAY_LABELS = {
+    1: "Пн",
+    2: "Вт",
+    3: "Ср",
+    4: "Чт",
+    5: "Пт",
+    6: "Сб",
+    0: "Нд"
+  };
+
   const TAB_TITLES = {
     day: "Квести дня",
     week: "Квести тижня",
@@ -8,6 +18,7 @@ window.QuestUI = (() => {
   };
 
   const els = {
+    dayButtons: Array.from(document.querySelectorAll(".day-btn")),
     sectionTitle: document.getElementById("sectionTitle"),
     pointsBadge: document.getElementById("pointsBadge"),
     questsView: document.getElementById("questsView"),
@@ -92,11 +103,23 @@ window.QuestUI = (() => {
     return { text: `Залишилось ${days} дн. (${dateStr})`, className: "badge" };
   }
 
-  function renderBadges(q, nowMs) {
+  function formatDaysList(days) {
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    const set = new Set((Array.isArray(days) ? days : []).map(Number));
+    const labels = order.filter((d) => set.has(d)).map((d) => DAY_LABELS[d]);
+    return labels.length ? labels.join(", ") : "Дні не обрано";
+  }
+
+  function renderBadges(q, nowMs, isManage = false) {
     const badges = [];
 
     if (q.type === "daily") {
-      badges.push(`<span class="badge">${escapeHtml(q.everyDay ? "Щоденний" : "За днями тижня")}</span>`);
+      const dailyLabel = q.everyDay
+        ? "Щоденний"
+        : isManage
+          ? formatDaysList(q.days)
+          : "За днями тижня";
+      badges.push(`<span class="badge">${escapeHtml(dailyLabel)}</span>`);
       if (q.timeOfDay) {
         badges.push(`<span class="badge">Час: ${escapeHtml(q.timeOfDay)}</span>`);
       }
@@ -164,7 +187,7 @@ window.QuestUI = (() => {
 
   function renderManageTab({ quests, pendingDeleteId, nowMs }) {
     if (!quests.length) {
-      els.manageList.innerHTML = `<div class="empty">Немає квестів для видалення.</div>`;
+      els.manageList.innerHTML = `<div class="quest-meta">${renderBadges(q, nowMs, true)}</div>`;
       return;
     }
 
@@ -207,10 +230,30 @@ window.QuestUI = (() => {
       .join("");
   }
 
+  function toggleDayButton(btn) {
+    const nextActive = !btn.classList.contains("active");
+    btn.classList.toggle("active", nextActive);
+    btn.setAttribute("aria-pressed", String(nextActive));
+  }
+
+  function getSelectedDays() {
+    return els.dayButtons
+      .filter((btn) => btn.classList.contains("active"))
+      .map((btn) => Number(btn.dataset.day));
+  }
+
+  function clearSelectedDays() {
+    els.dayButtons.forEach((btn) => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
+  }
+
   function resetForm() {
     els.form.reset();
     els.typeSelect.value = "daily";
     els.everyDayCheckbox.checked = true;
+    clearSelectedDays();
     els.timeOfDayInput.value = "";
     els.deadlineInput.value = "";
     els.rewardInput.value = "50";
@@ -224,6 +267,9 @@ window.QuestUI = (() => {
     switchTab,
     renderQuestsTab,
     renderManageTab,
-    resetForm
+    resetForm,
+    toggleDayButton, 
+    getSelectedDays, 
+    clearSelectedDays
   };
 })();
