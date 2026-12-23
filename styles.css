@@ -150,6 +150,11 @@ body {
   font-weight: 600;
 }
 
+.badge-day {
+  padding: 3px 7px;
+  font-weight: 600;
+}
+
 .quest-note {
   color: var(--hint);
   font-size: 13px;

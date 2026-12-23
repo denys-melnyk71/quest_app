@@ -110,16 +110,30 @@ window.QuestUI = (() => {
     return labels.length ? labels.join(", ") : "Дні не обрано";
   }
 
-  function renderBadges(q, nowMs, isManage = false) {
+  const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+  function getSortedDayLabels(days) {
+    const set = new Set((Array.isArray(days) ? days : []).map(Number));
+    return DAY_ORDER.filter((d) => set.has(d)).map((d) => DAY_LABELS[d]);
+  }
+
+  function renderBadges(q, nowMs) {
     const badges = [];
 
     if (q.type === "daily") {
-      const dailyLabel = q.everyDay
-        ? "Щоденний"
-        : isManage
-          ? formatDaysList(q.days)
-          : "За днями тижня";
-      badges.push(`<span class="badge">${escapeHtml(dailyLabel)}</span>`);
+      if (q.everyDay) {
+        badges.push(`<span class="badge">Щоденний</span>`);
+      } else {
+        const dayLabels = getSortedDayLabels(q.days);
+        if (dayLabels.length) {
+          dayLabels.forEach((label) => {
+            badges.push(`<span class="badge badge-day">${escapeHtml(label)}</span>`);
+          });
+        } else {
+          badges.push(`<span class="badge">Дні не обрано</span>`);
+        }
+      }
+
       if (q.timeOfDay) {
         badges.push(`<span class="badge">Час: ${escapeHtml(q.timeOfDay)}</span>`);
       }
@@ -187,7 +201,7 @@ window.QuestUI = (() => {
 
   function renderManageTab({ quests, pendingDeleteId, nowMs }) {
     if (!quests.length) {
-      els.manageList.innerHTML = `<div class="quest-meta">${renderBadges(q, nowMs, true)}</div>`;
+      els.manageList.innerHTML = `<div class="quest-meta">${renderBadges(q, nowMs)}</div>`;
       return;
     }
 
