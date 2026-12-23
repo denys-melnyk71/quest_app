@@ -13,30 +13,101 @@
     <div class="points" id="pointsBadge">0 балів</div>
   </div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tabViewBtn" data-tab="view" type="button">Квести</button>
-    <button class="tab-btn" id="tabAddBtn" data-tab="add" type="button">Додати</button>
+  <div class="tabs" role="tablist" aria-label="Розділи">
+    <button class="tab-btn active" id="tabDayBtn" data-tab="day" type="button" aria-label="Квести дня" title="Квести дня">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" />
+        <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+      </svg>
+    </button>
+
+    <button class="tab-btn" id="tabWeekBtn" data-tab="week" type="button" aria-label="Квести тижня" title="Квести тижня">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+        <path d="M8 2.5v4M16 2.5v4M3 9.5h18" />
+      </svg>
+    </button>
+
+    <button class="tab-btn" id="tabDeadlineBtn" data-tab="deadline" type="button" aria-label="З терміном" title="З терміном">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12.5" r="8.5" />
+        <path d="M12 8v5l3.2 1.8M9.5 2.5h5" />
+      </svg>
+    </button>
+
+    <button class="tab-btn" id="tabAddBtn" data-tab="add" type="button" aria-label="Додати квест" title="Додати квест">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+
+    <button class="tab-btn" id="tabManageBtn" data-tab="manage" type="button" aria-label="Керування та видалення" title="Керування та видалення">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5" />
+      </svg>
+    </button>
   </div>
 
-  <section id="viewTab">
+  <h2 class="section-title" id="sectionTitle">Квести дня</h2>
+
+  <section id="questsView">
     <div id="questsList"></div>
-    <div class="history-title">Нещодавно виконані</div>
-    <div id="historyList"></div>
+    <div class="history-title" id="completedTitle">Виконані за період</div>
+    <div id="completedList"></div>
   </section>
 
   <section id="addTab" class="hidden">
     <form class="card" id="questForm">
+      <label for="typeSelect">Тип квесту</label>
+      <select id="typeSelect" name="type">
+        <option value="daily">Денний</option>
+        <option value="weekly">Тижневий</option>
+        <option value="deadline">З терміном</option>
+      </select>
+
       <label for="titleInput">Назва квесту</label>
       <input id="titleInput" name="title" type="text" required placeholder="Наприклад: Пробігти 3 км" />
 
       <label for="rewardInput">Ціна в балах</label>
       <input id="rewardInput" name="reward" type="number" min="1" step="1" required value="50" />
 
+      <div id="dailyOptions">
+        <label for="timeOfDayInput">Бажаний час виконання (необов’язково)</label>
+        <input id="timeOfDayInput" name="timeOfDay" type="time" />
+
+        <label class="checkbox-row">
+          <input id="everyDayCheckbox" name="everyDay" type="checkbox" checked />
+          <span>Повторювати щодня</span>
+        </label>
+
+        <div id="weekdaysPicker" class="weekdays hidden">
+          <label class="day-chip"><input type="checkbox" name="days" value="1" />Пн</label>
+          <label class="day-chip"><input type="checkbox" name="days" value="2" />Вт</label>
+          <label class="day-chip"><input type="checkbox" name="days" value="3" />Ср</label>
+          <label class="day-chip"><input type="checkbox" name="days" value="4" />Чт</label>
+          <label class="day-chip"><input type="checkbox" name="days" value="5" />Пт</label>
+          <label class="day-chip"><input type="checkbox" name="days" value="6" />Сб</label>
+          <label class="day-chip"><input type="checkbox" name="days" value="0" />Нд</label>
+        </div>
+      </div>
+
+      <div id="deadlineOptions" class="hidden">
+        <label for="deadlineInput">Термін виконання (обов’язково)</label>
+        <input id="deadlineInput" name="deadline" type="datetime-local" />
+      </div>
+
       <label for="noteInput">Нотатка (необов’язково)</label>
       <textarea id="noteInput" name="note" rows="2" placeholder="Короткий опис або умова"></textarea>
 
       <button class="submit-btn" type="submit">Зберегти квест</button>
     </form>
+  </section>
+
+  <section id="manageTab" class="hidden">
+    <div class="card manage-hint">
+      Тут можна безпечно видалити активні квести. Для захисту від випадкового натискання потрібне підтвердження.
+    </div>
+    <div id="manageList"></div>
   </section>
 
   <div class="status" id="statusText">Завантаження...</div>

@@ -6,6 +6,8 @@
   --accent: var(--tg-theme-button-color, #3b82f6);
   --accent-text: var(--tg-theme-button-text-color, #ffffff);
   --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
   --border: rgba(148, 163, 184, 0.2);
 }
 
@@ -50,20 +52,32 @@ body {
 
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   margin-bottom: 14px;
 }
 
 .tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text);
-  padding: 11px;
+  min-height: 48px;
+  padding: 10px;
   border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
   cursor: pointer;
+}
+
+.tab-btn svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tab-btn.active {
@@ -72,12 +86,29 @@ body {
   border-color: transparent;
 }
 
+.section-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tabs-span-2 {
+  grid-column: 1 / -1;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px;
   margin-bottom: 10px;
+}
+
+.manage-hint {
+  font-size: 13px;
+  color: var(--hint);
+  line-height: 1.4;
 }
 
 .quest-top {
@@ -92,10 +123,37 @@ body {
   font-size: 16px;
 }
 
+.quest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--hint);
+}
+
+.badge.urgent {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.badge.overdue {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  font-weight: 600;
+}
+
 .quest-note {
   color: var(--hint);
   font-size: 13px;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .reward {
@@ -118,6 +176,41 @@ body {
   cursor: pointer;
 }
 
+.manage-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.delete-btn,
+.confirm-btn,
+.cancel-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.delete-btn {
+  width: 100%;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.confirm-btn {
+  flex: 1;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.cancel-btn {
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--text);
+}
+
 label {
   display: block;
   font-size: 13px;
@@ -125,7 +218,7 @@ label {
   margin-bottom: 6px;
 }
 
-input, textarea {
+input, select, textarea {
   width: 100%;
   border: 1px solid var(--border);
   background: var(--bg);
@@ -134,6 +227,45 @@ input, textarea {
   padding: 11px 12px;
   font-size: 15px;
   margin-bottom: 12px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.checkbox-row input {
+  width: auto;
+  margin: 0;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.day-chip input {
+  width: auto;
+  margin: 0;
 }
 
 .submit-btn {
@@ -151,7 +283,7 @@ input, textarea {
 .empty {
   text-align: center;
   color: var(--hint);
-  padding: 28px 12px;
+  padding: 24px 12px;
   background: var(--card);
   border-radius: 14px;
   border: 1px dashed var(--border);
@@ -168,8 +300,9 @@ input, textarea {
 .history-item {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
   font-size: 13px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   background: var(--card);
   border-radius: 10px;
   margin-bottom: 6px;
@@ -180,7 +313,7 @@ input, textarea {
   font-size: 12px;
   color: var(--hint);
   text-align: center;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .hidden {
